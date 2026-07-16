@@ -17,3 +17,5 @@ logs/
 app.err
 demo.ova
 save_files/*.json
+web/node_modules/
+web/dist/
