@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PFMP Deploy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="dell-header">
+        <div class="logo">PFMP Deploy</div>
+        <nav class="main-nav">
+            <button id="btn-wizard" class="nav-active">Wizard</button>
+            <button id="btn-jobs">Jobs</button>
+            <button id="btn-logs">Logs</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section id="wizard-view" class="card">
+            <h1>PowerFlex Management Platform Deployment</h1>
+            <p class="subtitle">Configure and deploy Installer VM, MVMs, and PFMP.</p>
+
+            <div class="stepper">
+                <div class="step" data-step="environment">1. Environment</div>
+                <div class="step" data-step="eps_project">2. EPS Project</div>
+                <div class="step" data-step="installer">3. Installer VM</div>
+                <div class="step" data-step="mvms">4. MVMs</div>
+                <div class="step" data-step="pfmp">5. PFMP</div>
+                <div class="step" data-step="additional_vms">6. Additional VMs</div>
+            </div>
+
+            <div class="step-content" id="step-environment">
+                <h2>Step 1: Select Environment</h2>
+                <label>Deployment environment</label>
+                <select id="environment-select">
+                    <option value="vmware">VMware vSphere</option>
+                    <option value="kvm">KVM / PowerFlex Management Cluster</option>
+                    <option value="nutanix">Nutanix AHV</option>
+                    <option value="openshift">OpenShift Virtualization</option>
+                    <option value="demo">Demo (no real infrastructure)</option>
+                </select>
+                <label class="checkbox"><input type="checkbox" id="analytics-enabled" checked> Enable analytics</label>
+                <label class="checkbox"><input type="checkbox" id="dns-ntp-verify" checked> DNS/NTP verification</label>
+            </div>
+
+            <div class="step-content hidden" id="step-eps_project">
+                <h2>Step 2: EPS Project ID</h2>
+                <label>EPS Project ID</label>
+                <input type="text" id="eps-project-id" value="PR-12345678" placeholder="PR-12345678">
+                <label>Domain</label>
+                <input type="text" id="domain" placeholder="example.com">
+                <label>Primary DNS</label>
+                <input type="text" id="primary-dns" placeholder="10.0.0.10">
+                <label>Secondary DNS</label>
+                <input type="text" id="secondary-dns" placeholder="10.0.0.11">
+                <label>NTP</label>
+                <input type="text" id="ntp" placeholder="10.0.0.20">
+            </div>
+
+            <div class="step-content hidden" id="step-installer">
+                <h2>Step 3: Installer VM</h2>
+                <label>VM Name</label>
+                <input type="text" id="installer-name" value="pfmp-installer" placeholder="pfmp-installer">
+                <label>Hostname / FQDN</label>
+                <input type="text" id="installer-hostname" placeholder="installer.example.com">
+                <label>Management IP</label>
+                <input type="text" id="installer-mgmt-ip" placeholder="10.0.0.100">
+                <label>Subnet Mask</label>
+                <input type="text" id="installer-mgmt-mask" value="255.255.255.0">
+                <label>Gateway</label>
+                <input type="text" id="installer-mgmt-gw" placeholder="10.0.0.1">
+                <label>Image Path</label>
+                <input type="text" id="installer-image" placeholder="C:\path\to\installer.ova">
+                <label>Root Password</label>
+                <input type="password" id="installer-password" placeholder="root password">
+            </div>
+
+            <div class="step-content hidden" id="step-mvms">
+                <h2>Step 4: MVMs</h2>
+                <div id="mvm-list"></div>
+                <button id="add-mvm" class="btn btn-secondary">Add MVM</button>
+            </div>
+
+            <div class="step-content hidden" id="step-pfmp">
+                <h2>Step 5: PFMP</h2>
+                <label>Production FQDN</label>
+                <input type="text" id="pfmp-fqdn" placeholder="pfmp.example.com">
+                <label>First MGMT IP</label>
+                <input type="text" id="pfmp-first-mgmt" placeholder="10.0.0.150">
+                <label>Management IP Range (5 contiguous, comma-separated)</label>
+                <input type="text" id="pfmp-mgmt-ips" placeholder="10.0.0.150,10.0.0.151,10.0.0.152,10.0.0.153,10.0.0.154">
+                <label>Data 1 IP Range</label>
+                <input type="text" id="pfmp-data1-ips" placeholder="10.0.1.150,...,10.0.1.154">
+                <label>Data 2 IP Range</label>
+                <input type="text" id="pfmp-data2-ips" placeholder="10.0.2.150,...,10.0.2.154">
+            </div>
+
+            <div class="step-content hidden" id="step-additional_vms">
+                <h2>Step 6: Additional VMs</h2>
+                <label>VM Type</label>
+                <select id="additional-vm-type">
+                    <option value="jump_server">Jump Server</option>
+                    <option value="cloudlink">CloudLink (KVM only)</option>
+                    <option value="scg">SCG</option>
+                    <option value="policy_manager">Policy Manager</option>
+                </select>
+                <label>VM Name</label>
+                <input type="text" id="additional-vm-name" placeholder="jump-server">
+            </div>
+
+            <div class="actions">
+                <button id="prev-step" class="btn btn-secondary" disabled>Previous</button>
+                <button id="next-step" class="btn btn-primary">Next</button>
+                <button id="deploy-step" class="btn btn-primary hidden">Deploy</button>
+                <button id="validate-btn" class="btn btn-secondary">Validate</button>
+                <button id="save-btn" class="btn btn-secondary">Save Config</button>
+                <button id="unlock-btn" class="btn btn-secondary">Unlock All Steps</button>
+                <button id="clear-jobs-btn" class="btn btn-secondary">Clear Jobs</button>
+            </div>
+
+            <div id="validation-result" class="status hidden"></div>
+        </section>
+
+        <section id="jobs-view" class="card hidden">
+            <h2>Jobs</h2>
+            <div id="jobs-list"></div>
+        </section>
+
+        <section id="logs-view" class="card hidden">
+            <h2>Application Log</h2>
+            <pre id="log-viewer"></pre>
+        </section>
+    </main>
+
+    <footer class="dell-footer">
+        <p>Dell Technologies &bull; PFMP Deploy Python Recreation</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

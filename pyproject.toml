@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pfmp-deploy-py"
+version = "0.1.0"
+description = "Python recreation of the Dell PowerFlex Management Platform Deployment Wizard"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "Proprietary"}
+authors = [
+    {name = "Dell Technologies"},
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "flask>=3.0.0",
+    "flask-socketio>=5.3.0",
+    "pydantic>=2.0",
+    "python-engineio>=4.8",
+    "python-socketio>=5.10",
+    "requests>=2.31",
+    "paramiko>=3.4",
+    "cryptography>=42",
+    "pyvmomi>=8.0",
+    "libvirt-python>=9.0; sys_platform == 'linux'",
+    "kubernetes>=29.0",
+]
+
+[project.scripts]
+pfmp-deploy = "pfmp_deploy.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-mock>=3.12",
+    "responses>=0.25",
+    "playwright>=1.40",
+    "mypy>=1.8",
+    "ruff>=0.3.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pfmp_deploy*"]
+
+[tool.setuptools.package-data]
+pfmp_deploy = ["../web/dist/**/*"]
+
+[tool.setuptools.data-files]
+"pfmp-deploy-py" = ["run-WIN.bat", "run-LINUX.sh", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_ignores = true

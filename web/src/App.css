@@ -1,0 +1,183 @@
+:root {
+  --dell-blue: #0076CE;
+  --dell-dark-blue: #00447C;
+  --dell-light-blue: #E6F2FA;
+  --dell-gray: #F5F5F5;
+  --dell-dark-gray: #333333;
+  --dell-border: #CCCCCC;
+  --danger: #C00000;
+  --success: #007A33;
+  --warning: #B84700;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--dell-dark-gray);
+  background: var(--dell-gray);
+}
+
+.dell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--dell-blue);
+  color: #fff;
+  padding: 1rem 2rem;
+}
+
+.logo { font-size: 1.5rem; font-weight: 700; }
+
+.main-nav button {
+  background: transparent;
+  border: none;
+  color: #fff;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.main-nav button.active {
+  border-bottom: 2px solid #fff;
+  font-weight: 600;
+}
+
+.container {
+  max-width: 900px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.card {
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+.card h1, .card h2 { margin-top: 0; color: var(--dell-dark-blue); }
+
+.subtitle { color: #666; margin-bottom: 1.5rem; }
+
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.step {
+  flex: 1;
+  min-width: 120px;
+  padding: 0.75rem 0.5rem;
+  text-align: center;
+  background: var(--dell-light-blue);
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.step.active {
+  background: var(--dell-blue);
+  color: #fff;
+  border-color: var(--dell-blue);
+}
+
+.hidden { display: none !important; }
+
+label {
+  display: block;
+  margin: 0.75rem 0 0.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input[type="text"], input[type="password"], select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-weight: normal;
+}
+
+.checkbox input { width: auto; margin: 0; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.btn {
+  padding: 0.6rem 1.25rem;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--dell-blue);
+  color: #fff;
+}
+
+.btn-primary:hover { background: var(--dell-dark-blue); }
+
+.btn-secondary {
+  background: #fff;
+  color: var(--dell-blue);
+  border: 1px solid var(--dell-blue);
+}
+
+.btn-secondary:hover { background: var(--dell-light-blue); }
+
+.status {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-radius: 4px;
+  background: var(--dell-light-blue);
+  border-left: 4px solid var(--dell-blue);
+}
+
+.status.error { background: #FCE8E8; border-left-color: var(--danger); color: var(--danger); }
+.status.success { background: #E8F5EE; border-left-color: var(--success); color: var(--success); }
+
+.log-viewer {
+  background: #111;
+  color: #0f0;
+  padding: 1rem;
+  border-radius: 4px;
+  max-height: 500px;
+  overflow: auto;
+  font-family: Consolas, monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+.job-item {
+  border: 1px solid var(--dell-border);
+  border-radius: 4px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.dell-footer {
+  text-align: center;
+  padding: 1rem;
+  color: #666;
+  font-size: 0.85rem;
+}

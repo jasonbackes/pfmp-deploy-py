@@ -1,0 +1,522 @@
+PowerFlex Management Platform Deployment 
+Wizard Help 
+Rev. 2.1.0 
+Abstract 
+The PowerFlex Management Platform Deployment Wizard is a crucial tool used in conjunction with PowerFlex 
+documentation to assist in the automated setup of PowerFlex Manager.  The standalone wizard gathers all necessary 
+configuration information, performs pre-checks, sets up environmental requirements, uploads VM images and monitors 
+the PFMP deployment process.  The wizard helps simplify the installation process and empowers administrators to 
+monitor progress, reduce setup costs, and alleviate manual steps.  
+Target Audience 
+This tool is intended to help the deployment of PFMP using a desktop wizard, that can be run from a Windows or Linux 
+based jump server.  
+This tool automates PFMP deployment steps found in the deployment guide and is used as a supplement .  
+Please make sure you follow the full PFMP deployment, migration or install guide for additional steps and setting 
+requirements. 
+Revisions 
+Date Description 
+May 2024 Initial release 
+June 2025 v1.5.2 - ESXi8 support update 
+October 2025 v2.0.0 - Add KVM support. Terminology, Troubleshooting sections added.  
+March 2026 v2.0.1 – Update chrony.conf with maxdistance 16.0 to account for Windows NTP 
+servers 
+May 2026 v2.0.6 – Add password change with dictionary check for VMs, version update to log4j  
+June 2026 v2.1.0 – Add EPS Support for KVM, ability to view and hide password fields, ability to 
+disable DNS/NTP verification 
+ 
+The information in this publication is provided “as is.” Dell Inc. makes no representations or warranties of any kind with respect to the information in this 
+publication, and specifically disclaims implied warranties of merchantability or fitness for a particular purpose. Use, copying, and distribution of any 
+software described in this publication requires an applicable software license. This document may contain certain words that are not consistent with 
+Dell's current language guidelines. Dell plans to update the document over subsequent future releases to revise these words accordingly. This document 
+may contain language from third party content that is not under Dell's control and is not consistent with Dell's current guidelines for Dell's own content. 
+When such third party content is updated by the relevant third parties, this document will be revised accordingly. Copyright © 2026 Dell Inc. or its 
+subsidiaries. All Rights Reserved. Dell Technologies, Dell, EMC, Dell EMC and other trademarks are trademarks of Dell Inc. or its subsidiaries. Other 
+trademarks may be trademarks of their respective owners. [03/061/2026] [PowerFlex Management Platform Deployment Wizard Help]   
+Table of contents 
+ 
+Abstract 
+Target Audience 
+Revisions 
+Table of contents 
+Introduction 
+Terminology 
+Requirements 
+Network IP and Hostname Planning 
+Main Menu Overview 
+PFMP Deployment Wizard Walkthrough 
+Troubleshooting 
+Technical Support and Additional Resources 
+  
+Introduction 
+  
+The Dell PowerFlex Management Platform (PFMP) Deployment Wizard guides users through the installation of PFMP and 
+its associated virtual machine resources. The wizard steps users through each phase of the deployment process with 
+“Configure” and “Deploy” phases.  
+For the KVM deployment, the wizard will setup the required bridge and bond interfaces, hacluster user authentication and 
+CRM configuration on the hosts. 
+It is highly recommended to gather and fill out the “Network IP and Hostname Planning” configuration before attempting 
+the deployment process. 
+Upon completion, PFMP should be successfully deployed, and a login prompt will appear to finalize the deployment of 
+PowerFlex. 
+If you encounter any issues during installation or while running the wizard:  
+• VMware use case: Revert to the manual deployment process for the Installer, MVMs, and installation script.  
+• KVM use case: Follow chapter “Troubleshooting” for cleanup and retry instructions.  Reference manual 
+deployment documentation. 
+For additional support or to report issues, please contact the Dell Support team.  
+ 
+Terminology        
+ 
+Term Definition Environment 
+EPS Project ID A unique identifier assigned to the deployment project. KVM, 
+VMware 
+PFMP PowerFlex Management Platform – a solution for managing PowerFlex 
+infrastructure. 
+KVM, 
+VMware 
+MVM A SLES-based management virtual machine utilized within a three node 
+Kubernetes cluster to host the PFMP services. 
+KVM, 
+VMware 
+Installer VM A SLES-based virtual machine used to launch installation scripts which configures 
+the Kubernetes and PFMP services on the MVM nodes. 
+KVM, 
+VMware 
+PFMP Production 
+Hostname 
+The user-defined Fully Qualified Domain Name (FQDN) for a production PFMP 
+deployment. Also used as a seed identifier for volumes mapped to the 
+Bootstrapper-Deployment Resource Group. 
+KVM, 
+VMware 
+VLAN 
+Virtual Local Area Network – a logical segmentation of a physical network that 
+isolates traffic for improved performance, security, and manageability. To ensure 
+proper connectivity the selected VLANs should already be configured on their 
+relevant switches. 
+KVM, 
+VMware 
+PowerFlex 
+Management Cluster 
+A management deployment of PFMP used to host one or more production PFMP 
+deployments. Production deployments are hosted on the Bootstrapper-Deployment 
+resource group. 
+KVM 
+Bootstrapper-
+Deployment 
+Resource Group 
+Primary resource group in the PowerFlex Management Cluster, contains HCI 
+deployment of PFMP management nodes. KVM 
+PFMP Management 
+Nodes 
+A cluster of SLES-based nodes deployed from the Bootstrapper-Deployment 
+resource group. These nodes are configured with CRM which enable them to host 
+the production MVMs with fault tolerance. 
+KVM 
+CRM 
+The Cluster Resource Management system is used to manage and orchestrate 
+high-availability clusters. It ensures that services (MVMs, Jump Server VM, SCG 
+VM, Policy Manager VM and PowerFlex volumes) are properly distributed, 
+monitored, and restarted if failures occur. 
+KVM 
+Trunk 
+A network configuration that allows multiple VLANs to pass through a single 
+physical or logical link. The production PFMP deployment must match the 
+PowerFlex Management Cluster already deployed. 
+KVM 
+LACP 
+Link Aggregation Control Protocol – used to combine multiple network connections 
+into a single logical link for redundancy and increased throughput. The production 
+PFMP deployment must match the PowerFlex Management Cluster already 
+deployed. 
+KVM 
+Volume Storage volumes provisioned through the Bootstrapper-Deployment Resource 
+Group. KVM 
+vCenter VMware vCenter Server is a centralized platform for managing VMware vSphere 
+environments, including virtual machines, hosts, clusters, and datastores.  VMware 
+Datastore A storage container in VMware used to hold virtual machine files, templates, and 
+ISO images. Can be backed by SAN, NAS, or local disk. VMware 
+Datacenter A logical container in vCenter that organizes clusters, hosts, networks, and 
+datastores for resource management. VMware 
+ESXi Host A physical server running VMware ESXi that provides compute resources for virtual 
+machines. VMware 
+ESXi Cluster A group of ESXi hosts that work together to provide high availability, resource 
+pooling, and load balancing for virtual machines. VMware 
+vNetwork A virtual network configuration in VMware that includes virtual switches, port 
+groups, and network adapters for VM communication. VMware 
+ 
+Requirements 
+ 
+•         Windows or Linux jump server 
+•  Windows Subsystem for Linux (WSL) usage is not supported. 
+•         Run from the wizard from a local disk, not a network share. 
+•         VMware based deployment: 
+a. 100 GB free space 
+b. vCenter with deployment resources (compute, storage, and networking) 
+c. Access to Installer VM ova 
+d. Access to MVM ova 
+e. The PFMP Deployment Wizard PFMP deployment requires five unused contiguous IP addresses in each 
+range(MGMT, OOB, and Data 1-4).  
+ 
+•         KVM based deployment: 
+a. PowerFlex Bootstrapper-Deployment Resource Group exists in the PowerFlex Management Cluster  
+b. Ensure that there is enough free space available on the PowerFlex Management Cluster. Typically, 4TB is 
+needed for the first Production PFMP and 2TB for additional deployments. 
+c. Access to PFMP Installer VM qcow2, MVM qcow2 and additional VM qcow2 images.  
+d. Allocated IP addresses and hostnames for Installer VM, MVMs, PFMP and any additional VMs.  
+e. Verify appropriate VLANs are configured on network switches. The wizard will create new bond and bridge  
+interfaces files on the host for these VLANs. 
+f. The PFMP Deployment Wizard PFMP deployment requires five unused contiguous IP addresses in each 
+range(MGMT, OOB, and Data 1-4).  
+g. If OOB interfaces are being used for the Production PFMP the deployment wizard requires the ifcfg-
+<device>.<oob-vlan> and  ifcfg-bridge-<oob-vlan> files to be configured and up on the PowerFlex Management 
+Cluster hosts before deployment.  The PowerFlex Management Cluster bootstrapper installation wil l prompt for 
+the OOB device and perform this configuration. 
+Network IP and Hostname Planning 
+Name FQDN IP Username Password 
+VCENTER         
+  Primary Secondary 
+DNS     
+NTP     
+Domain   
+  
+Installer VM Management      
+VM/Hostname        
+Management IP Address:           
+Subnet Mask:        
+Default Gateway:        
+       
+PowerFlex Management 
+Cluster Hosts (KVM Only) Management   
+  
+ 
+Host-1 IP Address        
+Host-2 IP Address           
+Host-3 IP Address        
+       
+       
+MVM-1 Management Data 1 Data 2 Data 3 Data 4 OOB* 
+VM/Hostname:         
+IP Address:         
+Subnet Mask:         
+Default Gateway:         
+        
+MVM-2 Management Data 1 Data 2 Data 3 Data 4 OOB* 
+VM/Hostname         
+IP Address:         
+Subnet Mask:         
+Default Gateway:         
+  
+     
+  
+ 
+MVM-3 Management Data 1 Data 2 Data 3 Data 4 OOB* 
+VM/Hostname         
+IP Address:         
+Subnet Mask:         
+Default Gateway:         
+  
+PFMP Five Contiguous IP addresses: IP Address 
+flex-node-mgmt-<vlanid> (5)   
+flex-data1-<vlanid> (5)   
+flex-data2-<vlanid> (5)   
+flex-data3-<vlanid> (5) (if required)   
+flex-data3-<vlanid> (5) (if required)   
+flex-oob-mgmt-<vlanid> (5)(if required)   
+Management FQDN First MGMT IP Address: 
+    
+  
+Jump Server Management OOB (Optional) 
+VM/Host Name    
+Management IP Address:    
+Subnet Mask:    
+Default Gateway:    
+ 
+CloudLink VMs Management VM1 Management VM2 
+VM/Host Name    
+Management IP Address:    
+Subnet Mask:    
+Default Gateway:    
+ 
+SCG Management 
+VM/Host Name   
+Management IP Address:   
+Subnet Mask:   
+Default Gateway:   
+ 
+Policy Manager Management 
+VM/Host Name   
+Management IP Address:   
+Subnet Mask:   
+Default Gateway:   
+ 
+OOB* is optional. 
+  
+Main Menu Overview 
+ 
+This section includes details on how to navigate the Main Menu.  
+ 
+ 
+1.     Toggle between menus: 
+a.     Configure deployment details and start deployment job 
+b.     Monitor jobs in progress 
+c.     Review application logs 
+2.     Configure deployment details 
+a.     Step 1: Toggle between VMware or KVM based on target deployment environment  
+b.     Step 2: Associate EPS Project ID with deployment, if one is not available enter PR -123456 and ‘Configure’. 
+c.     Step 3: ‘Configure’ will start a separate workflow to enter deployment details of the Installer VM and ‘Deploy’ 
+will start the deployment process using the details configured. 
+d.     Step 4: ‘Configure’ will start a separate workflow to enter deployment details of the PowerFlex Management 
+VM (MVM) and ‘Deploy’ will start the deployment process using the details configured.  
+e.     Step 5: ‘Configure’ will start a separate workflow to enter deployment details of the Production PFMP and 
+‘Deploy’ will start the deployment process using the details configured.  
+f.    Step 6: ‘Configure’ will start a separate workflow to enter deployment details of either Jump Server, CloudLink, 
+SCG or Policy Manager VMs and ‘Deploy’ will start the deployment process using the details configured.  
+
+3.     Menu Options: 
+A. Save Configuration - Saves current combined configuration data from all Configure steps into a single unified 
+JSON located in [save_files/deployConfiguration*.json].  This JSON can then be used to redeploy using 
+QuickDeploy, KVM v2 cleanup, or as a record of production environment deployment details. 
+B. Load > QuickDeploy - Wizard workflow that requires a save file and user provided passwords which will auto -
+populate the Configure workflow and kick off a full deployment.  Please select appropriate VMware or KVM 
+distinctions depending on application.  
+C. Load > Stage EPS (VMware) - (VMware Only) EPS is used by Dell Professional Services to identify a particular 
+customers configuration details in a JSON file.  The "Stage EPS" process will intake a EPS JSON file and 
+populate the wizard with customer configuration details.  The user then needs to run through the wizards standard 
+workflow, input passwords and confirm the input data was successfully populated.  
+D. Cleanup > Clear All Jobs - Clears current job queue.  This needs to be used to clear the current jobs state in the 
+case of a failure and the user wants to retry.  
+E. Cleanup > Remove KVM Configuration - Wizard workflow that requires a save file for the individual step or full 
+deployment the user is attempting to remove. Proceed with caution, this is a destructive operation. This option is 
+used to delete VMs, network files, CRM configuration and delete volumes that were created by the deployment 
+process. 
+F. Cleanup > Clear Stored Hostnames/IPs - Clears locally memory stored hostnames/IPs to allow for re-use of 
+same hostnames/IPs during the same session. 
+G. Cleanup > Clear Configuration Data - Clears all data saved in memory.  This needs to be used between 
+successful PFMP Production deployments.  
+H. Advanced > Unlock All Steps - Allows users to start "Configure" operation for any step. Helpful if resources are 
+already deployed. 
+I. Advanced > Boost Memory and CPU(pre 4.6 only!) - Doubles CPU and Memory for MVMs to support large 
+configurations.  This advanced setting is intended for pre-4.8.x deployments only and is recommended for 
+environments with 200 or more SO and CO nodes, where MVM resources will be adjusted to 28 CPU cores  and 
+64 GB of memory. CAUTION: To take effect this needs to be toggled on prior to configuring the MVMs in Step 3.  
+J. Advanced > Disable NTP/DNS Validation – Remove the tasks related to verifying NTP and DNS availability 
+when the initial deployment is performed without access to the intended NTP and DNS servers.  Important: It is 
+critical that both DNS and NTP are accessible and fully operational once the system is in a production 
+environment. 
+K. Open Log - Opens log file with default editor in Windows or shows file path in Linux.  
+L. Help - Shows full PFMP Deployment Wizard documentation. 
+Analytics Checkbox - Sends pass/fail anonymous data back to Dell for analysis. 
+  
+  
+  
+PFMP Deployment Wizard Walkthrough 
+Task Example 
+Step 0 (if required) 
+  
+If necessary, disable Analytics by unchecking the box in the bottom right corner.  
+ 
+Step 1: 
+Select Environment 
+Select the appropriate VMware or KVM based environment. The choice between KVM 
+and VMware will determine how the rest of the wizard is configured, and which data 
+fields are presented for input. 
+ 
+Step 2 
+EPS Project ID 
+Set the assigned EPS Project ID, if not available this can be set to PR-12345678 and 
+then press the ‘Configure’ button. 
+
+ 
+Step 3: 
+Installer VM  
+This step involves two phases: ‘Configure’ which collects necessary information, 
+followed by ‘Deploy’, which initiates the deploy process. 
+A single installer VM will be deployed to the environment. 
+ 
+Step 4: 
+MVMs 
+This step involves two phases: ‘Configure’ which collects necessary information, 
+followed by ‘Deploy’, which initiates the deploy process. 
+Three MVMs will be deployed to the environment. 
+ 
+
+ 
+Step 5: 
+PFMP 
+This step involves two phases: ‘Configure’ which collects necessary information, 
+followed by ‘Deploy’, which initiates the deploy process. 
+PFMP will be deployed across the three MVMs.  The deployment can take anywhere 
+from 1 to 3 hours.  At the end of this deployment you will have a fully functional 
+Production PFMP. 
+ 
+Step 6: 
+Additional VMs 
+-Jump Server 
+-CloudLink (KVM Only) 
+-SCG 
+-Policy Manager 
+This step involves two phases: ‘Configure’ which allows the user to select the VM 
+type to deploy then collects necessary information, followed by ‘ Deploy’, which 
+initiates the deploy process of the VM. 
+A single VM will be deployed to the environment for Jump Server, SCG or Policy 
+Manager. Two VMs will be deployed for CloudLink. 
+ 
+
+ 
+  
+               
+
+Troubleshooting 
+Cleanup and Retry for VMware 
+ 
+This section describes the appropriate actions to take when a failure is encountered during the Deploy phase of a 
+particular step within the PFMP Deployment wizard using a VMware based deployment.  As an example, deployment 
+failures are typically related to networking misconfiguration or an underlying problem with the PowerFlex Management 
+Cluster.  If a user encounters a failure during deployment, they should follow the steps below.  
+ 
+ Steps Review 
+Notice on-screen popup failure: 
+Confirm unsuccessful deployment step 
+and view failed job. 
+ 
+
+Review Log accessible from sidebar for 
+additional details on failure. 
+ 
+Verify and make configuration adjustments 
+Confirm input values by viewing the 
+step specific JSON save file. 
+[save_files/<STEP>Configuration*.json] 
+-Navigate to [save_files/<STEP>Configuration*.json] 
+-Open the JSON file and verify your inputs are as expected. 
+Verify health of the vCenter Verify: 
+-Target host or cluster has enough resources to support the deployment. 
+-Duplicate VM names are not being used. 
+-Target Datastore has enough free space. 
+-Distributed Switches are configured properly and have connectivity. 
+-All resources are in a healthy state. 
+-For VM deployment failures, the vCenter logs may be necessary to root cause the 
+issue. 
+Verify health of PowerFlex MDS 
+Cluster  
+Verify: 
+-No PowerFlex MDS resources are in maintenance mode. 
+-All resources are in a healthy state. 
+Verify network and switch details. -Verify duplicate IPs 
+-Contact your local network admin to verify ToR switch configuration. 
+-Verify expected VLANs are configured properly to switch ports. 
+Remediate the issue 
+ 
+If PowerFlex MDS or vCenter issues were found or network configuration changes 
+were necessary, remediate them before proceeding. 
+Clear running or stale jobs 
+
+Clear Jobs:  
+Click Menu -> Cleanup -> Clear All 
+Jobs 
+ 
+Cleanup VMs 
+Cleanup previous deployment:  
+Navigate to target vCenter 
+If re-deploying the Installer VM or MVMs, it is necessary to navigate to the target 
+vCenter and manually delete the virtual machines. 
+Retry the deployment 
+Unlock All Steps 
+Click Menu -> Advanced -> Unlock All 
+Steps  
+ 
+Run through Configure and Deploy for 
+the step/s you want to retry 
+ 
+ 
+ 
+
+Cleanup and Retry for KVM 
+ 
+This section describes the appropriate actions to take when an Error is encountered during the Deploy phase of a 
+particular step within the PFMP Deployment wizard using a KVM based deployment.  As an example, deployment failures 
+are typically related to networking misconfiguration or an underlying problem with the Po werFlex Management Cluster.  If 
+a user encounters a failure during deployment, they should follow the steps below.  
+ 
+ Steps Review 
+Notice on-screen popup failure: 
+Confirm unsuccessful deployment step 
+and view failed job. 
+ 
+Review Log accessible from sidebar for 
+additional details on failure. 
+ 
+
+Verify and make configuration adjustments 
+Confirm input values by viewing the 
+step specific JSON save file. 
+[save_files/<STEP>Configuration*.json] 
+-Navigate to [save_files/<STEP>Configuration*.json] 
+-Open the JSON file and verify the inputted data is accurate. 
+Verify health of PowerFlex 
+Management Cluster. 
+Verify: 
+-PowerFlex BootStrapper-Deployment Resource Group exists 
+-BootStrapper-Deployment has enough free space 
+-No PowerFlex Management resources are in maintenance mode 
+-All resources are in a healthy state 
+Verify network and switch details. -Verify duplicate IPs 
+-Contact your local network admin to verify ToR switch configuration. 
+-Verify expected VLANs are configured properly to switch ports. 
+-If OOB is being configured, verify bond and bridge interfaces exists on hosts.  
+Remediate the issue If PowerFlex Management Cluster issues were found or network configuration 
+changes were necessary, remediate them before proceeding.  Then retry the 
+deploy action after performing the following Clear and Cleanup steps.  
+Verify new password  Ensure new VM password meets SLES standards and does not contain common 
+dictionary words. 
+Clear running or stale jobs 
+Clear Jobs:  
+Click Menu -> Cleanup -> Clear All 
+Jobs 
+ 
+ 
+ 
+ 
+ 
+Cleanup VMs, Network and Storage 
+
+Cleanup previous deployment:  
+Click Menu -> Cleanup -> Remove 
+KVM Configuration 
+ 
+Select the previous deployment step 
+Configuration save file 
+[save_files/<STEP>Configuration*.json] 
+Then if asked, enter in the PowerFlex 
+Management Cluster login followed by 
+the node login.  
+ 
+ 
+ 
+On the follow up screens select the 
+applicable VMs, Network Files and 
+Storage that need to be cleaned up in 
+order to retry the deployment. 
+-If no VMs or Network files are present, then continue through the wizard and 
+evaluate cleanup at the Summary page. 
+-Confirm cleanup at Cleanup Summary page 
+ 
+-Wait for KvMCleanup cleanup was successful message. 
+Retry the deployment 
+
+Unlock All Steps 
+Click Menu -> Advanced -> Unlock All 
+Steps  
+ 
+Run through Configure and Deploy for 
+the step/s you want to retry 
+ 
+ 
+
+Technical Support and Additional Resources 
+Please find and include the save files and log files when submitting a case to Dell Support Team.  You can 
+find the files at the following locations: 
+• ./logs/pfmp_deploy.log 
+• ./save_files/<deployment-type_timestamp>.json 
+ 
+ 
